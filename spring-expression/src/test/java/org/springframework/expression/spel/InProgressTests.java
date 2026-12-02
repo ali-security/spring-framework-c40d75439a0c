@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.springframework.expression.spel.standard.SpelExpression;
 
@@ -51,6 +53,20 @@ public class InProgressTests extends AbstractExpressionTests {
 	public void testRelOperatorsBetweenErrors03() {
 		evaluateAndCheckError("1 between listOfNumbersUpToTen",
 				SpelMessage.BETWEEN_RIGHT_OPERAND_MUST_BE_TWO_ELEMENT_LIST, 10);
+	}
+
+	/**
+	 * The inline list tracks 3 operations (1 for the list and 1 for each element),
+	 * and the between operator tracks 1 operation for each comparison.
+	 */
+	@ParameterizedTest
+	@CsvSource({
+		"0,  4",
+		"5,  5",
+		"11, 5"
+	})
+	public void betweenOperatorTracksEachComparison(int value, int expectedOperations) {
+		assertMaxOperations("#root between {1, 10}", value, expectedOperations);
 	}
 
 	// PROJECTION
